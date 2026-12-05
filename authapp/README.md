@@ -15,3 +15,7 @@ Open [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger
 * `GET /users/me?username={username}` returns the matching user's ID and username. The profile response does not include the password.
 
 The profile endpoint currently identifies the user by its `username` query parameter; it does not require a login session or bearer token.
+
+## Run tests
+
+Run all tests with `.\mvnw.cmd test`, or run only the authentication service tests with `.\mvnw.cmd -Dtest=AuthServiceTest test`.
