@@ -1,0 +1,157 @@
+openapi: 3.0.3
+info:
+  title: AuthApp API
+  description: API for account creation, credential validation, and user profiles.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Authentication
+    description: Sign-in, login, and user profile endpoints
+paths:
+  /signin:
+    post:
+      tags:
+        - Authentication
+      summary: Create a user account
+      operationId: signin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SigninRequest'
+            example:
+              username: jane
+              password: securePass123
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: User created successfully
+        '400':
+          description: Request validation failed
+        '409':
+          description: Username already exists
+  /login:
+    post:
+      tags:
+        - Authentication
+      summary: Validate login credentials
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: jane
+              password: securePass123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Login successful
+        '400':
+          description: Request validation failed
+        '401':
+          description: Invalid username or password
+  /users/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get a user's profile by username
+      description: This endpoint looks up the user by the supplied username; it does not authenticate the caller.
+      operationId: getCurrentUser
+      parameters:
+        - name: username
+          in: query
+          required: true
+          description: Username to look up
+          schema:
+            type: string
+          example: jane
+      responses:
+        '200':
+          description: User profile returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+              example:
+                id: 1
+                username: jane
+        '400':
+          description: Username query parameter is missing
+        '404':
+          description: User not found
+components:
+  schemas:
+    SigninRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required; whitespace-only values are not accepted.
+          example: jane
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 64
+          description: Required; must be between 8 and 64 characters.
+          example: securePass123
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required; whitespace-only values are not accepted.
+          example: jane
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 64
+          description: Required; must be between 8 and 64 characters.
+          example: securePass123
+    MessageResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Login successful
+    UserProfileResponse:
+      type: object
+      required:
+        - id
+        - username
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique user identifier
+          example: 1
+        username:
+          type: string
+          description: Username
+          example: jane
